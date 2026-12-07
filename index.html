@@ -45,12 +45,12 @@ input,textarea,select{width:100%;font:inherit;font-size:14px;padding:6px;border:
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:2000}
 #modal.on{display:flex}#mc{background:var(--card);width:100%;max-width:520px;max-height:80%;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
 .ck{display:flex;gap:8px;align-items:center;padding:6px 0}.ck input[type=checkbox]{width:20px;height:20px;flex:none}.ck input[type=text]{flex:1}
-.hide{display:none!important}
+.hide{display:none!important}#home{flex:1;overflow:auto}.trow{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.trow a{color:var(--ink);text-decoration:none;flex:1}
 </style></head><body>
-<section id="intro"></section>
+<section id="intro"></section><section id="home" class="hide"></section>
 <main id="app" class="hide" style="flex:1;display:flex;flex-direction:column;min-height:0">
 <header><div style="display:flex;gap:10px;align-items:center;min-width:0"><div class="logo h">旅</div><div style="min-width:0"><div class="h" id="ttl" style="font-size:18px"></div><div class="sub"><span id="sub"></span> <span id="sy"></span></div></div></div>
-<div style="display:flex;gap:6px"><button class="btn s g" id="bEdit">✏️ 편집</button><button class="btn s" id="bCk" style="background:var(--line)"></button></div></header>
+<div style="display:flex;gap:6px"><button class="btn s g" id="bHome" title="홈">🏠</button><button class="btn s g" id="bLink" title="링크 복사">🔗</button><button class="btn s g" id="bEdit">✏️ 편집</button><button class="btn s" id="bCk" style="background:var(--line)"></button></div></header>
 <div class="tabs" id="tabs"></div>
 <div id="mapw"><div id="map"></div><div id="hint">지도에서 위치를 탭하세요</div>
 <div class="ctl"><button class="btn s g" id="bFull">🔍</button><button class="btn s g" id="bPrev">‹</button><button class="btn s" id="bNext"></button></div></div>
@@ -59,9 +59,9 @@ input,textarea,select{width:100%;font:inherit;font-size:14px;padding:6px;border:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* ===== 설정: Supabase 값을 넣으세요 (README 참고). 비워 두면 이 브라우저에만 저장됩니다. ===== */
-const CFG={URL:'',KEY:'',ID:'main'};
+const CFG={URL:'https://hibyudkwhpsqmjatpsma.supabase.co',KEY:'sb_publishable_eKThwWp9st8a4Iyvn9S-JQ_jiE7CTeD',ID:'main'};
 /* ============================================================================================ */
-const KEY='trip-app-v1',remote=!!(CFG.URL&&CFG.KEY);
+const remote=!!(CFG.URL&&CFG.KEY),TID=new URLSearchParams(location.search).get('t'),KEY='trip-app-v2:'+TID,IDX='trip-index-v2';
 const TYPES={flight:'✈️ 이동',meal:'🍜 식사',cafe:'☕ 카페',spot:'📍 관광',stay:'🛏️ 숙소',shop:'🛍️ 쇼핑'};
 const DEF={title:'나고야 3박 4일',sub:'2027.1.10 – 1.13 · 둘이서',start:'2027-01-10',tagline:'확정된 일정을 지도 위에서 한 칸씩 따라가 봐요.',
 check:[{t:'항공권 예약',d:1},{t:'숙소 예약',d:1},{t:'이시콘 (예약 불가)',d:1},{t:'JR 패스 구매',d:1},{t:'eSIM 준비',d:0},{t:'나고야성 입장권',d:0},{t:'환전',d:0}],
@@ -73,24 +73,52 @@ days:[{label:'1/10(일)',name:'도착일',stops:[
 {label:'1/11(월)',name:'시내 투어',stops:[{time:'10:00',type:'spot',name:'오스 상점가',sub:'大須商店街',desc:'',menu:'',hours:'',addr:'',lat:35.1597,lng:136.9066},{time:'13:00',type:'meal',name:'점심',sub:'',desc:'',menu:'',hours:'',addr:'',lat:35.1631,lng:136.9006}]},
 {label:'1/12(화)',name:'근교',stops:[{time:'10:00',type:'spot',name:'아츠타 신궁',sub:'熱田神宮',desc:'',menu:'',hours:'',addr:'',lat:35.1276,lng:136.9086}]},
 {label:'1/13(수)',name:'귀국일',stops:[{time:'12:00',type:'flight',name:'출국',sub:'',desc:'',menu:'',hours:'',addr:'',lat:34.8584,lng:136.8054}]}]};
-let S,ui={day:0,cur:0,edit:false,full:false,pick:null},PW=null,lastJ='',dbT=0;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=S||JSON.parse(JSON.stringify(DEF));
+let S=null,ui={day:0,cur:0,edit:false,full:false,pick:null},PW=null,NEEDS=null,lastJ='',dbT=0;
 try{PW=sessionStorage.getItem('tpw')}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const D=()=>S.days[ui.day]||(ui.day=0,S.days[0]);
 const setSy=t=>{$('sy').textContent=t?'· '+t:''};
 /* ---------- Supabase (REST 직접 호출) ---------- */
-const H={apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY};
-async function pull(){const r=await fetch(`${CFG.URL}/rest/v1/trip?id=eq.${encodeURIComponent(CFG.ID)}&select=data`,{headers:H});if(!r.ok)throw 0;const a=await r.json();return a[0]?a[0].data:null}
-async function push(j){const r=await fetch(`${CFG.URL}/rest/v1/rpc/save_trip`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_id:CFG.ID,p_pw:PW,p_data:JSON.parse(j)})});if(!r.ok){throw await r.json().catch(()=>({}))}}
-function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}
-if(remote&&PW&&j!==lastJ){clearTimeout(dbT);setSy('저장 중…');dbT=setTimeout(async()=>{dbT=0;try{await push(j);lastJ=j;setSy('☁️ 저장됨')}catch(e){
+const H={apikey:CFG.KEY,Authorization:'Bearer '+CFG.KEY,'Content-Type':'application/json'};
+async function rpc(fn,body){const r=await fetch(`${CFG.URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body)});if(!r.ok)throw await r.json().catch(()=>({}));const t=await r.text();return t?JSON.parse(t):null}
+const pull=()=>rpc('get_trip',{p_id:TID});
+const push=(j,id=TID)=>rpc('save_trip',{p_id:id,p_pw:PW||'',p_data:JSON.parse(j)});
+function idx(){try{return JSON.parse(localStorage.getItem(IDX)||'[]')}catch(e){return[]}}
+function idxSet(a){try{localStorage.setItem(IDX,JSON.stringify(a))}catch(e){}}
+function idxUpsert(){const a=idx(),i=a.findIndex(x=>x.id==TID);if(i<0)a.unshift({id:TID,title:S.title});else if(a[i].title==S.title)return;else a[i].title=S.title;idxSet(a)}
+function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}idxUpsert();
+if(remote&&PW!==null&&j!==lastJ){clearTimeout(dbT);setSy('저장 중…');dbT=setTimeout(async()=>{dbT=0;try{await push(j);lastJ=j;setSy('☁️ 저장됨')}catch(e){
 if(/password/i.test(JSON.stringify(e))){PW=null;try{sessionStorage.removeItem('tpw')}catch(x){}ui.edit=false;alert('비밀번호가 맞지 않아요. 변경 내용이 저장되지 않았어요.');render()}else setSy('저장 실패')}},600)}}
-function needPw(){if(!remote||PW)return true;const p=prompt('편집 비밀번호를 입력하세요');if(!p)return false;PW=p;try{sessionStorage.setItem('tpw',p)}catch(e){}return true}
+function needPw(){if(!remote)return true;if(NEEDS===false){if(PW===null)PW='';return true}if(PW!==null)return true;const p=prompt('편집 비밀번호를 입력하세요');if(p==null||p==='')return false;PW=p;try{sessionStorage.setItem('tpw',p)}catch(e){}return true}
 function apply(d){S=d;lastJ=JSON.stringify(d);resetCam();intro();if(!$('app').classList.contains('hide'))render()}
-async function sync(first){if(!remote)return;try{const d=await pull();if(d){if(JSON.stringify(d)!==lastJ&&!ui.edit&&!dbT)apply(d)}else if(first)lastJ='';setSy('☁️ 공유 중')}catch(e){setSy('오프라인')}}
+async function sync(){if(!remote)return;try{NEEDS=await rpc('needs_password',{});const d=await pull();if(d&&JSON.stringify(d)!==lastJ&&!ui.edit&&!dbT)apply(d);setSy('☁️ 공유 중')}catch(e){setSy('오프라인')}}
+function msg(t){$('intro').innerHTML=`<p>${esc(t)}</p><a href="./">← 홈으로</a>`}
+async function boot(){let c=null;try{c=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let d=null,err=false;if(remote){try{NEEDS=await rpc('needs_password',{});d=await pull()}catch(e){err=true}}
+if(d){S=d;lastJ=JSON.stringify(d)}else if(c)S=c;
+if(!S)return msg(err?'서버에 연결하지 못했어요.':'존재하지 않는 여행이에요.');
+intro();setSy(remote?(err?'오프라인':'☁️ 공유 중'):'이 기기에만 저장');
+if(remote){setInterval(sync,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}}
+function showHome(){$('intro').classList.add('hide');$('home').classList.remove('hide');renderHome();if(remote)rpc('needs_password',{}).then(v=>NEEDS=v).catch(()=>{})}
+function renderHome(){const a=idx();$('home').innerHTML=`<div style="padding:20px"><h1 class="h" style="font-size:32px;margin:8px 0">내 여행 🧳</h1><p class="sub">이 기기에서 열어 본 여행이 표시돼요. 다른 사람의 여행은 공유받은 링크로 열어요.</p>`+(a.length?a.map(x=>`<div class="trow"><a href="?t=${encodeURIComponent(x.id)}"><b class="h">${esc(x.title)}</b></a><button class="lnk" data-rm="${esc(x.id)}" title="목록에서 제거">✕</button></div>`).join(''):'<p class="sub">아직 없어요.</p>')+`<button class="btn" id="newT" style="margin-top:12px">＋ 새 여행 만들기</button></div>`}
+function mk(title,st,n){const wk='일월화수목금토',b=new Date(st+'T00:00:00'),ok=!isNaN(b),f=i=>{const x=new Date(b);x.setDate(b.getDate()+i);return x};
+const days=Array.from({length:n},(_,i)=>{const x=ok?f(i):null;return{label:x?`${x.getMonth()+1}/${x.getDate()}(${wk[x.getDay()]})`:`DAY ${i+1}`,name:'',stops:[]}});const e=ok?f(n-1):null;
+return{title,sub:ok?`${b.getFullYear()}.${b.getMonth()+1}.${b.getDate()} – ${e.getMonth()+1}.${e.getDate()} · 함께`:'여행 · 함께',start:ok?st:'',tagline:'일정을 지도 위에서 한 칸씩 따라가 봐요.',check:[],days}}
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+if(t.id=='bHome')location.href='./';
+else if(t.id=='bLink'){const u=location.origin+location.pathname+'?t='+encodeURIComponent(TID);try{await navigator.clipboard.writeText(u);setSy('링크 복사됨')}catch(x){prompt('링크를 복사하세요',u)}}
+else if(t.dataset.rm!=null){idxSet(idx().filter(x=>x.id!=t.dataset.rm));renderHome()}
+else if(t.id=='newT'){$('mc').innerHTML=`<h3 class="h" style="margin-top:0">새 여행 만들기</h3><label class="sub">제목<input id="nt" placeholder="예: 오사카 2박 3일"></label><label class="sub">시작일<input id="ns" type="date"></label><label class="sub">일수<input id="nn" type="number" min="1" max="14" value="3"></label><label class="sub">템플릿<select id="ntpl"><option value="empty">빈 여행</option><option value="sample">나고야 샘플</option></select></label><div class="row" style="margin-top:8px"><button class="btn s" id="mkT">만들기</button><button class="btn s g" id="clo">취소</button></div>`;$('modal').classList.add('on')}
+else if(t.id=='mkT'){const title=$('nt').value.trim()||'새 여행',n=Math.max(1,Math.min(14,+$('nn').value||3));
+let d=$('ntpl').value=='sample'?JSON.parse(JSON.stringify(DEF)):mk(title,$('ns').value,n);d.title=title;
+const id='t-'+[...crypto.getRandomValues(new Uint8Array(8))].map(b=>(b%36).toString(36)).join('');
+if(remote){if(!needPw())return;try{await push(JSON.stringify(d),id)}catch(x){alert('만들지 못했어요. '+(/password/i.test(JSON.stringify(x))?'비밀번호가 맞지 않아요.':'서버 설정을 확인하세요.'));PW=null;return}}
+else{try{localStorage.setItem('trip-app-v2:'+id,JSON.stringify(d))}catch(x){}}
+const a=idx();a.unshift({id,title});idxSet(a);location.href='?t='+id}
+else if(t.id=='delT'){if(!confirm('이 여행을 완전히 삭제할까요? 되돌릴 수 없어요.'))return;
+try{if(remote)await rpc('delete_trip',{p_id:TID,p_pw:PW||''})}catch(x){alert('삭제하지 못했어요.');return}
+idxSet(idx().filter(x=>x.id!=TID));try{localStorage.removeItem(KEY)}catch(x){}location.href='./'}});
 /* ---------- 화면 ---------- */
 function dday(){const t=new Date(S.start+'T00:00:00');if(isNaN(t))return'';const n=Math.ceil((t-new Date())/864e5);return n>0?'D-'+n:n==0?'D-DAY':'여행 중'}
 function intro(){
@@ -102,7 +130,7 @@ $('go').onclick=()=>{$('intro').classList.add('hide');$('app').classList.remove(
 $('goCk').onclick=()=>{$('go').click();checklist()}}
 let map,layer,pl,pPos=null,lastKey='',fresh=true,raf=0;
 function resetCam(){fresh=true;lastKey=''}
-function initMap(){map=L.map('map').setView([35.17,136.9],11);
+function initMap(){map=L.map('map').setView([36,135],5);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 layer=L.layerGroup().addTo(map);
 map.on('click',e=>{if(ui.pick==null)return;const s=D().stops[ui.pick];s.lat=+e.latlng.lat.toFixed(5);s.lng=+e.latlng.lng.toFixed(5);ui.cur=ui.pick;ui.pick=null;render()})}
@@ -130,8 +158,8 @@ const f=(k,l,t='text')=>`<label class="sub">${l}<input type="${t}" ${t=='number'
 return`<div class="stop"><div class="num">${i+1}</div><div class="box" style="cursor:default"><div class="row"><label class="sub">종류<select data-i="${i}" data-f="type">${opts(s.type)}</select></label>${f('time','시간')}</div>${f('name','이름')}${f('sub','부제 (원어 등)')}<label class="sub">설명<textarea rows="2" data-i="${i}" data-f="desc">${esc(s.desc)}</textarea></label>${f('menu','메뉴')}${f('hours','영업시간')}${f('addr','주소')}<div class="row">${f('lat','위도','number')}${f('lng','경도','number')}</div><div class="row"><button class="btn s g" data-find="${i}">🔎 이름으로 좌표 찾기</button><button class="btn s g" data-pick="${i}">📍 지도에서 선택</button></div><div class="row" style="margin-top:6px"><button class="btn s g" data-up="${i}">↑</button><button class="btn s g" data-dn="${i}">↓</button><button class="btn s g" data-del="${i}">🗑 삭제</button></div></div></div>`}
 function sheet(){const d=D(),n=d.stops.length,p=n?Math.round(ui.cur/n*100):0;
 let h=`<div class="stage"><div style="display:flex;justify-content:space-between" class="sub"><b>STAGE ${ui.day+1} / ${S.days.length}</b><span>${Math.min(ui.cur,n)} / ${n} 완료</span></div><div class="h" style="font-size:24px">${esc(d.label)} <span style="color:var(--ac)">${esc(d.name)}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
-h+=d.stops.map(stopHtml).join('');
-if(ui.edit)h+=`<button class="btn s" id="addS">＋ 일정 추가</button> <button class="btn s g" id="delD">이 날 삭제</button><hr><label class="sub">일자 라벨<input data-d="label" value="${esc(d.label)}"></label><label class="sub">일자 이름<input data-d="name" value="${esc(d.name)}"></label><label class="sub">여행 제목<input data-t="title" value="${esc(S.title)}"></label><label class="sub">부제 (날짜 · 인원)<input data-t="sub" value="${esc(S.sub)}"></label><label class="sub">시작일<input type="date" data-t="start" value="${esc(S.start)}"></label><label class="sub">소개 문구<input data-t="tagline" value="${esc(S.tagline)}"></label><div class="row" style="margin-top:8px"><button class="btn s g" id="exp">내보내기</button><button class="btn s g" id="imp">불러오기</button><button class="btn s g" id="rst">초기화</button></div>`;
+h+=d.stops.map(stopHtml).join('')+(n?'':'<p class="sub">아직 일정이 없어요. ✏️ 편집 → ＋ 일정 추가</p>');
+if(ui.edit)h+=`<button class="btn s" id="addS">＋ 일정 추가</button> <button class="btn s g" id="delD">이 날 삭제</button><hr><label class="sub">일자 라벨<input data-d="label" value="${esc(d.label)}"></label><label class="sub">일자 이름<input data-d="name" value="${esc(d.name)}"></label><label class="sub">여행 제목<input data-t="title" value="${esc(S.title)}"></label><label class="sub">부제 (날짜 · 인원)<input data-t="sub" value="${esc(S.sub)}"></label><label class="sub">시작일<input type="date" data-t="start" value="${esc(S.start)}"></label><label class="sub">소개 문구<input data-t="tagline" value="${esc(S.tagline)}"></label><div class="row" style="margin-top:8px"><button class="btn s g" id="exp">내보내기</button><button class="btn s g" id="imp">불러오기</button><button class="btn s g" id="delT">🗑 여행 삭제</button></div>`;
 $('sheet').innerHTML=h}
 function render(){const ck=S.check.filter(c=>c.d).length;
 $('ttl').textContent=S.title;$('sub').textContent=S.sub;$('bCk').textContent=`☑ 예약 ${ck}/${S.check.length}`;
@@ -149,12 +177,12 @@ s.lat=+(+a[0].lat).toFixed(5);s.lng=+(+a[0].lon).toFixed(5);ui.cur=i;render()}ca
 document.addEventListener('click',e=>{const t=e.target.closest('button,.box');if(!t)return;
 if(t.dataset.day!=null){ui.day=+t.dataset.day;ui.cur=0;ui.pick=null;resetCam();render()}
 else if(t.id=='bCk')checklist();
-else if(t.id=='clo'){$('modal').classList.remove('on');render()}
+else if(t.id=='clo'){$('modal').classList.remove('on');if(S)render()}
 else if(t.id=='bEdit'){if(!ui.edit&&!needPw())return;ui.edit=!ui.edit;ui.pick=null;render()}
 else if(t.id=='bFull'){ui.full=!ui.full;render()}
 else if(t.id=='bNext'){ui.cur=Math.min(ui.cur+1,D().stops.length);render()}
 else if(t.id=='bPrev'){ui.cur=Math.max(ui.cur-1,0);render()}
-else if(t.id=='addS'){D().stops.push({time:'12:00',type:'spot',name:'새 일정',sub:'',desc:'',menu:'',hours:'',addr:'',lat:35.17,lng:136.9});render()}
+else if(t.id=='addS'){const c=map?map.getCenter():{lat:36,lng:135};D().stops.push({time:'12:00',type:'spot',name:'새 일정',sub:'',desc:'',menu:'',hours:'',addr:'',lat:+c.lat.toFixed(5),lng:+c.lng.toFixed(5)});render()}
 else if(t.id=='addD'){S.days.push({label:'새 날짜',name:'',stops:[]});ui.day=S.days.length-1;resetCam();render()}
 else if(t.id=='delD'){if(S.days.length>1&&confirm('이 날을 삭제할까요?')){S.days.splice(ui.day,1);ui.day=0;ui.cur=0;resetCam();render()}}
 else if(t.dataset.del!=null){D().stops.splice(+t.dataset.del,1);render()}
@@ -166,8 +194,7 @@ else if(t.id=='addC'){if(!needPw())return;S.check.push({t:'새 항목',d:0});sav
 else if(t.dataset.cd!=null){if(!needPw())return;S.check.splice(+t.dataset.cd,1);save();checklist()}
 else if(t.id=='exp'){$('mc').innerHTML=`<h3 class="h" style="margin-top:0">내보내기</h3><p class="sub">아래 텍스트를 복사해 보관하세요.</p><textarea rows="10" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn s g" id="clo">닫기</button>`;$('modal').classList.add('on')}
 else if(t.id=='imp'){$('mc').innerHTML=`<h3 class="h" style="margin-top:0">불러오기</h3><textarea rows="10" id="impT" placeholder="내보낸 텍스트를 붙여넣기"></textarea><div class="row"><button class="btn s" id="impOk">적용</button><button class="btn s g" id="clo">닫기</button></div>`;$('modal').classList.add('on')}
-else if(t.id=='impOk'){try{const j=JSON.parse($('impT').value);if(!j.days)throw 0;S=j;ui.day=0;ui.cur=0;resetCam();intro();$('modal').classList.remove('on');render()}catch(x){alert('형식이 올바르지 않아요')}}
-else if(t.id=='rst'){if(confirm('샘플 데이터로 초기화할까요?')){S=JSON.parse(JSON.stringify(DEF));ui.day=0;ui.cur=0;resetCam();intro();render()}}
+else if(t.id=='impOk'){try{const j=JSON.parse($('impT').value);if(!j.days)throw 0;S=j;ui.day=0;ui.cur=0;resetCam();intro();$('modal').classList.remove('on');if(S)render()}catch(x){alert('형식이 올바르지 않아요')}}
 else if(t.classList.contains('box')&&!ui.edit){ui.cur=+t.dataset.i;render()}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
 if(d.f!=null){D().stops[+d.i][d.f]=el.type=='number'?+el.value:el.value;render()}
@@ -175,8 +202,6 @@ else if(d.d){D()[d.d]=el.value;render()}
 else if(d.t){S[d.t]=el.value;intro();render()}
 else if(d.c!=null||d.ct!=null){if(!needPw()){checklist();return}
 if(d.c!=null)S.check[+d.c].d=el.checked?1:0;else S.check[+d.ct].t=el.value;save()}});
-$('modal').addEventListener('click',e=>{if(e.target.id=='modal'){$('modal').classList.remove('on');render()}});
-intro();
-if(remote){sync(true);setInterval(()=>sync(false),15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(false)})}
-else setSy('이 기기에만 저장');
+$('modal').addEventListener('click',e=>{if(e.target.id=='modal'){$('modal').classList.remove('on');if(S)render()}});
+if(TID)boot();else showHome();
 </script></body></html>
