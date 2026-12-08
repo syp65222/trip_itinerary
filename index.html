@@ -5,10 +5,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-:root{--bg:#dbe8f8;--card:#fff;--ink:#1a2233;--mut:#6b768a;--ac:#e8592a;--line:#1a2233;--soft:#fdeee8}
+:root{--bg:#dbe8f8;--card:#fff;--ink:#1a2233;--mut:#6b768a;--ac:#e8592a;--line:#1a2233;--soft:#fdeee8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#17202e;--card:#222d3f;--ink:#eef2f8;--mut:#9aa6ba;--soft:#3a2a26;--line:#0b0f17;color-scheme:dark}}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none}html{-webkit-text-size-adjust:100%;height:100dvh}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;max-width:520px;margin:0 auto;display:flex;flex-direction:column;touch-action:manipulation}
 .h{font-family:Jua,inherit}button{font:inherit;color:inherit;cursor:pointer}
 #intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
 .pill{background:var(--card);border-radius:99px;padding:4px 14px 4px 4px;display:inline-flex;gap:10px;align-items:center;font-weight:700;color:var(--ac)}
@@ -17,12 +17,12 @@ body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD G
 #intro h1,#intro p{animation:fade .8s both}@keyframes fade{from{opacity:0;transform:translateY(10px)}}
 .bob{animation:bob 1.2s ease-in-out infinite;font-size:48px}@keyframes bob{50%{transform:translateY(-10px)}}
 .btn{background:var(--ac);color:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 22px;font-weight:700;box-shadow:0 4px 0 var(--line)}
-.btn.g{background:var(--card);color:var(--ink)}.btn.s{padding:6px 10px;font-size:13px;box-shadow:0 2px 0 var(--line)}
-.lnk{background:none;border:0;color:var(--ink);font-size:14px}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--card);gap:8px}
+.btn.g{background:var(--card);color:var(--ink)}.btn.s{padding:8px 12px;min-height:40px;font-size:14px;box-shadow:0 2px 0 var(--line)}.btn:active{transform:translateY(2px);box-shadow:none}
+.lnk{background:none;border:0;color:var(--ink);font-size:14px;padding:10px;min-height:44px}
+header{flex:none;flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--card);gap:8px}header>div:first-child{flex:1 1 150px}header>div:last-child{flex:1 1 auto;justify-content:flex-end}header .btn{white-space:nowrap}
 .logo{width:38px;height:38px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;border:2px solid var(--line)}
-.tabs{display:flex;gap:6px;padding:8px;overflow-x:auto}
-.tab{flex:1;min-width:76px;border:2px solid transparent;background:rgba(255,255,255,.5);color:var(--ink);border-radius:10px;padding:6px;text-align:left;font-size:13px}
+.tabs{flex:none;display:flex;gap:6px;padding:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:76px;min-height:44px;scroll-snap-align:start;border:2px solid transparent;background:rgba(255,255,255,.5);color:var(--ink);border-radius:10px;padding:6px;text-align:left;font-size:13px}
 .tab.on{border-color:var(--ac);background:var(--card);color:var(--ac);font-weight:700}
 #mapw{position:relative;flex:0 0 38%;min-height:220px}
 #map{position:absolute;inset:0}
@@ -31,7 +31,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .mk{width:26px;height:26px;display:grid;place-items:center;border:2px solid #1a2233;background:#fff;color:#1a2233;font-weight:700;font-size:13px}
 .mk.on{background:#e8592a;color:#fff}.mk.dn{background:#1a2233;color:#fff}
 .pl{font-size:28px;line-height:30px;text-align:center;filter:drop-shadow(0 2px 2px #0005)}
-#sheet{flex:1;background:var(--card);border-radius:18px 18px 0 0;padding:12px;overflow-y:auto;box-shadow:0 -4px 12px rgba(0,0,0,.1)}
+#sheet{flex:1;min-height:0;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:18px 18px 0 0;padding:12px 12px 40px;overflow-y:auto;box-shadow:0 -4px 12px rgba(0,0,0,.1)}
 .stage{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .bar{height:12px;border:2px solid var(--line);background:#fff;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);transition:width .6s}
 .stop{display:flex;gap:10px;margin-bottom:10px}
@@ -40,12 +40,12 @@ header{display:flex;justify-content:space-between;align-items:center;padding:10p
 .box{flex:1;border:2px solid var(--soft);border-radius:12px;padding:10px 12px;min-width:0;cursor:pointer}.stop.cur .box{border-color:var(--ac)}
 .box .t{color:var(--mut);font-size:13px}.box h3{margin:2px 0;font-size:18px}.box p{margin:4px 0;font-size:14px}.sub{color:var(--mut);font-size:13px}
 .tag{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:3px 8px;font-size:12px;margin:2px 4px 2px 0}
-input,textarea,select{width:100%;font:inherit;font-size:14px;padding:6px;border:1px solid var(--mut);border-radius:6px;background:var(--card);color:var(--ink);margin:2px 0}
-.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:2000}
-#modal.on{display:flex}#mc{background:var(--card);width:100%;max-width:520px;max-height:80%;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
-.ck{display:flex;gap:8px;align-items:center;padding:6px 0}.ck input[type=checkbox]{width:20px;height:20px;flex:none}.ck input[type=text]{flex:1}
-.hide{display:none!important}#home{flex:1;overflow:auto}.trow{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.trow a{color:var(--ink);text-decoration:none;flex:1}
+input,textarea,select{width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;padding:10px;min-height:44px;border:1px solid var(--mut);border-radius:10px;background:var(--card);color:var(--ink);margin:2px 0}input,textarea{-webkit-appearance:none;appearance:none}input[type=date]{display:block}label.sub{display:block;min-width:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1 1 0;min-width:0}.row>button{flex:1 1 auto}
+#modal{position:fixed;inset:0;height:var(--vvh,auto);background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:2000}
+#modal.on{display:flex}#mc{background:var(--card);width:100%;max-width:520px;max-height:85%;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.ck{display:flex;gap:8px;align-items:center;padding:6px 0}.ck input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;-webkit-appearance:checkbox;appearance:auto}.ck input[type=text]{flex:1}
+.hide{display:none!important}.editing #mapw{flex:0 0 140px;min-height:140px}.kb #mapw{display:none}#home{flex:1;overflow:auto;overscroll-behavior:contain}.trow{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.trow a{color:var(--ink);text-decoration:none;flex:1}
 </style></head><body>
 <section id="intro"></section><section id="home" class="hide"></section>
 <main id="app" class="hide" style="flex:1;display:flex;flex-direction:column;min-height:0">
@@ -100,8 +100,13 @@ if(d){S=d;lastJ=JSON.stringify(d)}else if(c)S=c;
 if(!S)return msg(err?'서버에 연결하지 못했어요.':'존재하지 않는 여행이에요.');
 intro();setSy(remote?(err?'오프라인':'☁️ 공유 중'):'이 기기에만 저장');
 if(remote){setInterval(sync,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}}
-function showHome(){$('intro').classList.add('hide');$('home').classList.remove('hide');renderHome();if(remote)rpc('needs_password',{}).then(v=>NEEDS=v).catch(()=>{})}
-function renderHome(){const a=idx();$('home').innerHTML=`<div style="padding:20px"><h1 class="h" style="font-size:32px;margin:8px 0">내 여행 🧳</h1><p class="sub">이 기기에서 열어 본 여행이 표시돼요. 다른 사람의 여행은 공유받은 링크로 열어요.</p>`+(a.length?a.map(x=>`<div class="trow"><a href="?t=${encodeURIComponent(x.id)}"><b class="h">${esc(x.title)}</b></a><button class="lnk" data-rm="${esc(x.id)}" title="목록에서 제거">✕</button></div>`).join(''):'<p class="sub">아직 없어요.</p>')+`<button class="btn" id="newT" style="margin-top:12px">＋ 새 여행 만들기</button></div>`}
+let srv=null;
+async function loadList(){if(!remote)return;try{const a=await rpc('list_trips',{});if(!Array.isArray(a))throw 0;srv=a;if(!a.length){renderHome();return}
+const m=new Map(a.map(x=>[x.id,x.title])),ord=idx().filter(x=>m.has(x.id)).map(x=>({id:x.id,title:m.get(x.id)})),seen=new Set(ord.map(x=>x.id));
+a.filter(x=>!seen.has(x.id)).sort((p,q)=>String(p.title).localeCompare(String(q.title),'ko')).forEach(x=>ord.push({id:x.id,title:x.title}));idxSet(ord);renderHome()}catch(e){srv=null;renderHome()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))loadList()});
+function showHome(){$('intro').classList.add('hide');$('home').classList.remove('hide');renderHome();loadList();if(remote)rpc('needs_password',{}).then(v=>NEEDS=v).catch(()=>{})}
+function renderHome(){const a=idx();$('home').innerHTML=`<div style="padding:20px"><h1 class="h" style="font-size:32px;margin:8px 0">내 여행 🧳</h1><p class="sub">${srv&&srv.length?'서버에 저장된 모든 여행이 표시돼요.':'이 기기에서 열어 본 여행이 표시돼요. 다른 기기의 여행은 링크로 열어요.'}</p>`+(a.length?a.map(x=>`<div class="trow"><a href="?t=${encodeURIComponent(x.id)}"><b class="h">${esc(x.title)}</b></a>${srv&&srv.length?'':`<button class="lnk" data-rm="${esc(x.id)}" title="목록에서 제거">✕</button>`}</div>`).join(''):'<p class="sub">아직 없어요.</p>')+`<button class="btn" id="newT" style="margin-top:12px">＋ 새 여행 만들기</button></div>`}
 function mk(title,st,n){const wk='일월화수목금토',b=new Date(st+'T00:00:00'),ok=!isNaN(b),f=i=>{const x=new Date(b);x.setDate(b.getDate()+i);return x};
 const days=Array.from({length:n},(_,i)=>{const x=ok?f(i):null;return{label:x?`${x.getMonth()+1}/${x.getDate()}(${wk[x.getDay()]})`:`DAY ${i+1}`,name:'',stops:[]}});const e=ok?f(n-1):null;
 return{title,sub:ok?`${b.getFullYear()}.${b.getMonth()+1}.${b.getDate()} – ${e.getMonth()+1}.${e.getDate()} · 함께`:'여행 · 함께',start:ok?st:'',tagline:'일정을 지도 위에서 한 칸씩 따라가 봐요.',check:[],days}}
@@ -160,13 +165,14 @@ function sheet(){const d=D(),n=d.stops.length,p=n?Math.round(ui.cur/n*100):0;
 let h=`<div class="stage"><div style="display:flex;justify-content:space-between" class="sub"><b>STAGE ${ui.day+1} / ${S.days.length}</b><span>${Math.min(ui.cur,n)} / ${n} 완료</span></div><div class="h" style="font-size:24px">${esc(d.label)} <span style="color:var(--ac)">${esc(d.name)}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
 h+=d.stops.map(stopHtml).join('')+(n?'':'<p class="sub">아직 일정이 없어요. ✏️ 편집 → ＋ 일정 추가</p>');
 if(ui.edit)h+=`<button class="btn s" id="addS">＋ 일정 추가</button> <button class="btn s g" id="delD">이 날 삭제</button><hr><label class="sub">일자 라벨<input data-d="label" value="${esc(d.label)}"></label><label class="sub">일자 이름<input data-d="name" value="${esc(d.name)}"></label><label class="sub">여행 제목<input data-t="title" value="${esc(S.title)}"></label><label class="sub">부제 (날짜 · 인원)<input data-t="sub" value="${esc(S.sub)}"></label><label class="sub">시작일<input type="date" data-t="start" value="${esc(S.start)}"></label><label class="sub">소개 문구<input data-t="tagline" value="${esc(S.tagline)}"></label><div class="row" style="margin-top:8px"><button class="btn s g" id="exp">내보내기</button><button class="btn s g" id="imp">불러오기</button><button class="btn s g" id="delT">🗑 여행 삭제</button></div>`;
-$('sheet').innerHTML=h}
-function render(){const ck=S.check.filter(c=>c.d).length;
+const sh=$('sheet'),sc=sh.scrollTop;sh.innerHTML=h;sh.scrollTop=sc}
+function chrome(){document.body.classList.toggle('editing',!!ui.edit);const ck=S.check.filter(c=>c.d).length;
 $('ttl').textContent=S.title;$('sub').textContent=S.sub;$('bCk').textContent=`☑ 예약 ${ck}/${S.check.length}`;
 $('bEdit').textContent=ui.edit?'✅ 완료':'✏️ 편집';
 $('tabs').innerHTML=S.days.map((d,i)=>`<button class="tab${i==ui.day?' on':''}" data-day="${i}"><b>DAY ${i+1}</b><br>${esc(d.label)}</button>`).join('')+(ui.edit?`<button class="tab" id="addD">＋</button>`:'');
 const n=D().stops.length;$('bNext').textContent=ui.cur==0?'출발 ›':ui.cur>=n?'완료 ✓':'건너뛰기 ›';
-sheet();drawMap();save()}
+}
+function render(){chrome();sheet();drawMap();save()}
 function checklist(){const m=$('mc');
 m.innerHTML=`<h3 class="h" style="margin-top:0">예약 체크리스트</h3>`+S.check.map((c,i)=>`<div class="ck"><input type="checkbox" data-c="${i}" ${c.d?'checked':''}><input type="text" data-ct="${i}" value="${esc(c.t)}"><button class="lnk" data-cd="${i}">🗑</button></div>`).join('')+`<div class="row"><button class="btn s" id="addC">＋ 항목</button><button class="btn s g" id="clo">닫기</button></div>`;
 $('modal').classList.add('on')}
@@ -187,7 +193,7 @@ else if(t.id=='addD'){S.days.push({label:'새 날짜',name:'',stops:[]});ui.day=
 else if(t.id=='delD'){if(S.days.length>1&&confirm('이 날을 삭제할까요?')){S.days.splice(ui.day,1);ui.day=0;ui.cur=0;resetCam();render()}}
 else if(t.dataset.del!=null){D().stops.splice(+t.dataset.del,1);render()}
 else if(t.dataset.find!=null)find(+t.dataset.find);
-else if(t.dataset.pick!=null){ui.pick=+t.dataset.pick;drawMap();window.scrollTo(0,0)}
+else if(t.dataset.pick!=null){ui.pick=+t.dataset.pick;if(document.activeElement)document.activeElement.blur();document.body.classList.remove('kb');drawMap();window.scrollTo(0,0)}
 else if(t.dataset.up!=null){const i=+t.dataset.up,a=D().stops;if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];render()}}
 else if(t.dataset.dn!=null){const i=+t.dataset.dn,a=D().stops;if(i<a.length-1){[a[i+1],a[i]]=[a[i],a[i+1]];render()}}
 else if(t.id=='addC'){if(!needPw())return;S.check.push({t:'새 항목',d:0});save();checklist()}
@@ -197,11 +203,15 @@ else if(t.id=='imp'){$('mc').innerHTML=`<h3 class="h" style="margin-top:0">불�
 else if(t.id=='impOk'){try{const j=JSON.parse($('impT').value);if(!j.days)throw 0;S=j;ui.day=0;ui.cur=0;resetCam();intro();$('modal').classList.remove('on');if(S)render()}catch(x){alert('형식이 올바르지 않아요')}}
 else if(t.classList.contains('box')&&!ui.edit){ui.cur=+t.dataset.i;render()}});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
-if(d.f!=null){D().stops[+d.i][d.f]=el.type=='number'?+el.value:el.value;render()}
-else if(d.d){D()[d.d]=el.value;render()}
-else if(d.t){S[d.t]=el.value;intro();render()}
+if(d.f!=null){D().stops[+d.i][d.f]=el.type=='number'?+el.value:el.value;chrome();save()}
+else if(d.d){D()[d.d]=el.value;chrome();save()}
+else if(d.t){S[d.t]=el.value;intro();chrome();save()}
 else if(d.c!=null||d.ct!=null){if(!needPw()){checklist();return}
 if(d.c!=null)S.check[+d.c].d=el.checked?1:0;else S.check[+d.ct].t=el.value;save()}});
 $('modal').addEventListener('click',e=>{if(e.target.id=='modal'){$('modal').classList.remove('on');if(S)render()}});
+const isF=el=>el&&el.matches&&el.matches('input,textarea,select');
+document.addEventListener('focusin',e=>{if(ui.edit&&isF(e.target)&&e.target.closest('#sheet'))document.body.classList.add('kb')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isF(document.activeElement)){document.body.classList.remove('kb');if(map)map.invalidateSize()}},120));
+if(window.visualViewport){const vv=visualViewport,top=()=>{if(vv.scale<=1.01)scrollTo(0,0)},fit=()=>{document.documentElement.style.height=vv.height+'px';document.documentElement.style.setProperty('--vvh',vv.height+'px');top();if(map)map.invalidateSize()};vv.addEventListener('resize',fit);vv.addEventListener('scroll',top);fit()}
 if(TID)boot();else showHome();
 </script></body></html>
